@@ -1465,6 +1465,12 @@ ext4_flex_bg.qcow2 () {
     dd if=/dev/zero of=$TEMP_DIR/full_dir/huge_file bs=1M count=130
 
     sudo umount $TEMP_DIR
+    sudo losetup -d $LOOP_DEV
+
+    qemu-img convert $QEMU_IMG_CONVERT_OPTS $img_raw $img
+    rm $img_raw
+}
+
 ext4_csum.qcow2 () {
     local img=$FUNCNAME
     local img_raw=$(basename $img .qcow2).raw
