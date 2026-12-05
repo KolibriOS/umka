@@ -4647,7 +4647,7 @@ cmd_bg_set_mode(struct shell_ctx *ctx, int argc, char **argv) {
     const char *usage = \
         "usage: bg_set_mode <mode>\n"
         "  mode           1 = tile, 2 = stretch\n";
-    if (argc != 3) {
+    if (argc != 2) {
         fputs(usage, ctx->fout);
         return;
     }
@@ -4664,7 +4664,7 @@ cmd_bg_put_img(struct shell_ctx *ctx, int argc, char **argv) {
         "usage: bg_put_img <image> <offset>\n"
         "  image          file\n"
         "  offset         in bytes, (x+y*xsize)*3\n";
-    if (argc != 4) {
+    if (argc != 3) {
         fputs(usage, ctx->fout);
         return;
     }
