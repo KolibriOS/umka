@@ -11,6 +11,7 @@
 #include <errno.h>
 #include <inttypes.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +42,7 @@ _Thread_local char outfname[PATH_MAX];
 int coverage = 0;
 int no_timeout = 0;
 int silent_success = 1;
+_Atomic int failures = 0;
 
 enum tag_mode {
     TAG_ENABLED,
@@ -383,6 +385,7 @@ thread_run_test(void *arg) {
         fprintf(stderr, "running test %s\n", testname);
         if (run_test(testname) || check_test_artefacts(testname)) {
             fprintf(stderr, "[!] test %s failed\n", testname);
+            failures++;
         } else if (!silent_success) {
                 fprintf(stderr, "test %s ok\n", testname);
         }
@@ -448,5 +451,5 @@ main(int argc, char *argv[]) {
         pthread_join(threads[i], &retval);
     }
     free(threads);
-    return 0;
+    return !!failures;
 }
