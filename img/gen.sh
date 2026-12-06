@@ -31,8 +31,12 @@ SGDISK="sgdisk --align-end --disk-guid=abcdefff-0123-4554-3210-ffeeddccbbaa"
 
 gpt_large.qcow2 () {
     local img=$FUNCNAME
+    if [ ! -e "$NBD_DEV" ]; then
+        echo "[!] $NBD_DEV is missing; run 'sudo modprobe nbd max_part=8'" >&2
+        return 1
+    fi
     qemu-img create -f qcow2 -o $QCOW2_OPTS,cluster_size=2M $img 2E > /dev/null
-    sudo qemu-nbd -c $NBD_DEV $img
+    sudo qemu-nbd -c $NBD_DEV $img || return 1
     sleep 1
     # This is weird but the sleep above prevents the following error of the
     # sgdisk below. A better understanding and fix is needed.
@@ -40,8 +44,11 @@ gpt_large.qcow2 () {
     # Warning! Read error 22; strange behavior now likely!
     # Caution! Secondary header was placed beyond the disk's limits! Moving the
     # header, but other problems may occur!
-    $SGDISK --clear --new=0:0:+1023MiB --new=0:0:+1023GiB --new=0:0:+1023TiB \
-        --new=0:0:+1023PiB $NBD_DEV > /dev/null
+    if ! $SGDISK --clear --new=0:0:+1023MiB --new=0:0:+1023GiB \
+            --new=0:0:+1023TiB --new=0:0:+1023PiB $NBD_DEV > /dev/null; then
+        sudo qemu-nbd -d $NBD_DEV > /dev/null
+        return 1
+    fi
 
     sudo qemu-nbd -d $NBD_DEV > /dev/null
 }
@@ -1644,9 +1651,12 @@ for image in "${images[@]}"; do
     if [ -f "$image" ]; then
         echo "skipping $image"
         continue
-    else
-        echo "generate $image"
-        $image
+    fi
+    echo "generate $image"
+    if ! $image; then
+        echo "[!] failed to generate $image" >&2
+        rm -f "$image"
+        exit 1
     fi
 done
 
