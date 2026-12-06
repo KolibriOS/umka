@@ -312,6 +312,10 @@ restore HEAP_BASE
 restore page_tabs
 purge BOOT_LO,BOOT
 
+; The kernel derives these from SLOT_BASE, which the wrapper remaps.
+APPDATA_IDLE_THREAD = SLOT_BASE + sizeof.APPDATA*1
+APPDATA_OS_THREAD   = SLOT_BASE + sizeof.APPDATA*2
+
 LFB_BASE = lfb_base
 
 macro save_ring3_context {
