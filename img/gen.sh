@@ -766,7 +766,7 @@ fat32_test0.raw () {
     sudo mount -o codepage=866,iocharset=utf8,umask=111,dmask=000 $p1 $TEMP_DIR
 
     $RANDDIR $TEMP_DIR 1000 8 255 65536
-    $DIRTOTEST $TEMP_DIR $img hd0 > "../test/t045/run.us"
+    $DIRTOTEST $TEMP_DIR $img hd0 > "../test/t045_fat32_read/run.us"
 
 #    tree $TEMP_DIR
 #    du -sh $TEMP_DIR
