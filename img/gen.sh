@@ -1610,7 +1610,7 @@ EOF
     rm $img_raw
 }
 
-images=(ext4_extents.qcow2 gpt_large.qcow2 ext4_flex_bg_frag.qcow2 gpt_partitions_s05k.qcow2 gpt_partitions_s4k.qcow2
+default_images=(ext4_extents.qcow2 gpt_large.qcow2 ext4_flex_bg_frag.qcow2 gpt_partitions_s05k.qcow2 gpt_partitions_s4k.qcow2
         kolibri.raw jfs.qcow2 xfs_lookup_v4.qcow2 xfs_lookup_v5.qcow2
         xfs_nrext64.qcow2 xfs_bigtime.qcow2 xfs_borg_bit.qcow2
         xfs_short_dir_i8.qcow2 xfs_v4_ftype0_s05k_b2k_n8k.qcow2
@@ -1625,10 +1625,22 @@ images=(ext4_extents.qcow2 gpt_large.qcow2 ext4_flex_bg_frag.qcow2 gpt_partition
         ext2_symlinks.qcow2 ext2_rev0.qcow2 ext4_csum.qcow2 ext2_unicode.qcow2 ext4_flex_bg.qcow2
         ext4_flex_bg_coverage.qcow2 ext4_flex_bg_full.qcow2)
 
+images=("$@")
+if [ ${#images[@]} -eq 0 ]; then
+    images=("${default_images[@]}")
+fi
+
+for image in "${images[@]}"; do
+    if ! declare -F "$image" > /dev/null; then
+        echo "[!] no generator for '$image'" >&2
+        exit 1
+    fi
+done
+
 TEMP_DIR=$(mktemp -d)
 LOOP_DEV=$(sudo losetup --find)
 
-for image in ${images[*]}; do
+for image in "${images[@]}"; do
     if [ -f "$image" ]; then
         echo "skipping $image"
         continue
